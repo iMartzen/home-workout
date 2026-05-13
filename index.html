@@ -1,1105 +1,554 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dumbbell Trainer</title>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"/>
+  <title>Full Body Trainer</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     :root {
-      --bg: #0f1117;
-      --surface: #1a1d27;
-      --card: #22263a;
-      --accent: #5b8dee;
-      --accent2: #e05b7f;
-      --green: #3dd68c;
-      --yellow: #f4c842;
-      --text: #e8eaf0;
-      --muted: #7b82a0;
-      --radius: 14px;
+      --bg: #0d1117; --surface: #161b22; --card: #21262d;
+      --accent: #58a6ff; --green: #3fb950; --yellow: #d4a017;
+      --text: #e6edf3; --muted: #8b949e; --border: #30363d;
     }
-
     body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      min-height: 100vh;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      min-height: 100dvh; overflow-x: hidden;
     }
+    .screen { display: none; min-height: 100dvh; flex-direction: column; }
+    .screen.active { display: flex; }
 
-    /* ── Header ── */
-    header {
-      background: var(--surface);
-      border-bottom: 1px solid #2a2f44;
-      padding: 16px 20px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
+    /* ── WELCOME ── */
+    #welcome { align-items: center; justify-content: center; padding: 32px 24px; gap: 18px; text-align: center; }
+    .welcome-icon { font-size: 3.2rem; }
+    .welcome-title {
+      font-size: 1.9rem; font-weight: 800;
+      background: linear-gradient(135deg, #58a6ff, #3fb950);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
     }
-    header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: .3px; }
-    header .tag {
-      background: var(--accent);
-      color: #fff;
-      font-size: .65rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 20px;
-      letter-spacing: .5px;
-      text-transform: uppercase;
+    .welcome-sub { color: var(--muted); font-size: .88rem; margin-top: -10px; }
+    .weight-chips { display: flex; gap: 8px; justify-content: center; }
+    .wchip { background: var(--card); border: 1px solid var(--border); padding: 5px 14px; border-radius: 20px; font-size: .83rem; font-weight: 700; color: var(--accent); }
+    .preview-box { width: 100%; max-width: 340px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .preview-hdr { padding: 10px 16px; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); border-bottom: 1px solid var(--border); }
+    .pi { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-bottom: 1px solid var(--card); font-size: .85rem; }
+    .pi:last-child { border-bottom: none; }
+    .pi-n { width: 20px; height: 20px; background: var(--accent); color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .68rem; font-weight: 900; flex-shrink: 0; }
+    .pi-name { flex: 1; }
+    .pi-d { color: var(--muted); font-size: .75rem; }
+    .btn-start {
+      width: 100%; max-width: 340px; padding: 18px;
+      background: linear-gradient(135deg, #58a6ff, #3fb950); color: #000;
+      border: none; border-radius: 14px; font-size: 1.1rem; font-weight: 900; letter-spacing: .3px;
+      cursor: pointer; transition: transform .12s, opacity .12s;
     }
+    .btn-start:active { transform: scale(.97); opacity: .88; }
 
-    /* ── Nav tabs ── */
-    nav {
-      display: flex;
-      gap: 6px;
-      padding: 16px 20px 0;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    nav::-webkit-scrollbar { display: none; }
-    nav button {
-      flex-shrink: 0;
-      background: var(--card);
-      border: 2px solid transparent;
-      color: var(--muted);
-      padding: 8px 16px;
-      border-radius: 30px;
-      font-size: .85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all .2s;
-    }
-    nav button.active {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: rgba(91,141,238,.12);
-    }
+    /* ── EXERCISE ── */
+    #exercise { padding-bottom: 20px; }
+    .ex-prog { height: 3px; background: var(--border); flex-shrink: 0; }
+    .ex-prog-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); transition: width .35s; }
+    .ex-topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; }
+    .ex-ctr { font-size: .8rem; color: var(--muted); font-weight: 600; }
+    .muscle-badge { font-size: .73rem; font-weight: 700; padding: 4px 11px; border-radius: 20px; background: rgba(88,166,255,.15); color: var(--accent); }
+    .ex-visual { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 4px 16px; }
+    .ex-visual svg { max-height: min(240px, 38vh); width: auto; display: block; }
+    .ex-body { padding: 0 18px; }
+    .ex-name { font-size: 1.45rem; font-weight: 800; text-align: center; margin-bottom: 12px; }
+    .ex-stats { display: flex; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 11px; }
+    .ex-stat { flex: 1; padding: 11px 6px; text-align: center; border-right: 1px solid var(--border); }
+    .ex-stat:last-child { border-right: none; }
+    .esv { font-size: 1.35rem; font-weight: 800; color: var(--accent); line-height: 1; }
+    .esl { font-size: .62rem; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-top: 2px; }
+    .ex-tip { background: var(--surface); border-left: 3px solid var(--yellow); padding: 9px 13px; border-radius: 0 9px 9px 0; font-size: .82rem; line-height: 1.5; margin-bottom: 13px; }
+    .btn-done { width: 100%; padding: 16px; background: var(--green); color: #000; border: none; border-radius: 13px; font-size: 1rem; font-weight: 900; cursor: pointer; transition: transform .1s; }
+    .btn-done:active { transform: scale(.97); }
 
-    /* ── Main layout ── */
-    main { padding: 20px; max-width: 700px; margin: 0 auto; }
+    /* ── REST ── */
+    #rest { align-items: center; justify-content: center; gap: 26px; padding: 40px 24px; text-align: center; }
+    .rest-lbl { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); }
+    .rest-ring { position: relative; width: 165px; height: 165px; }
+    .rest-ring svg { transform: rotate(-90deg); }
+    .rtrack { fill: none; stroke: var(--card); stroke-width: 12; }
+    .rfill { fill: none; stroke: var(--accent); stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset .95s linear; }
+    .rnum { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 2.6rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .rest-next { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 13px 22px; width: 100%; max-width: 290px; }
+    .rn-lbl { font-size: .68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+    .rn-val { font-size: .98rem; font-weight: 700; }
+    .btn-skip { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 9px 26px; border-radius: 30px; font-size: .83rem; cursor: pointer; }
 
-    /* ── Section title ── */
-    .section-header {
-      margin-bottom: 18px;
-    }
-    .section-header h2 { font-size: 1.4rem; font-weight: 700; }
-    .section-header p  { color: var(--muted); font-size: .9rem; margin-top: 4px; }
+    /* ── COMPLETE ── */
+    #complete { align-items: center; justify-content: center; gap: 20px; padding: 40px 24px; text-align: center; }
+    .done-emoji { font-size: 5rem; }
+    .done-title { font-size: 2.1rem; font-weight: 800; }
+    .done-sub { color: var(--muted); font-size: .92rem; }
+    .done-stats { display: flex; gap: 14px; }
+    .done-stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 15px 22px; }
+    .dsv { font-size: 1.8rem; font-weight: 800; color: var(--green); }
+    .dsl { font-size: .7rem; color: var(--muted); text-transform: uppercase; }
+    .btn-again { padding: 14px 36px; background: transparent; border: 2px solid var(--accent); color: var(--accent); border-radius: 13px; font-size: 1rem; font-weight: 700; cursor: pointer; }
 
-    /* ── Exercise card ── */
-    .exercise-card {
-      background: var(--card);
-      border-radius: var(--radius);
-      margin-bottom: 14px;
-      overflow: hidden;
-      border: 1px solid #2a2f44;
-      transition: border-color .2s;
-    }
-    .exercise-card:hover { border-color: var(--accent); }
+    /* ── SVG FIGURE BASE ── */
+    .fig line { stroke: #58a6ff; stroke-width: 5.5; stroke-linecap: round; }
+    .fig circle.hd { fill: #58a6ff; }
+    .fig .db  { stroke: #d4a017; stroke-width: 8; stroke-linecap: butt; }
+    .fig .dbc { stroke: #d4a017; stroke-width: 4; stroke-linecap: butt; }
+    .fig .fl  { stroke: #30363d; stroke-width: 2; }
 
-    .card-header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 16px 18px;
-      cursor: pointer;
-      user-select: none;
-    }
-    .card-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.4rem;
-      flex-shrink: 0;
-    }
-    .card-info { flex: 1; }
-    .card-info h3 { font-size: 1rem; font-weight: 700; }
-    .card-meta {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 5px;
-    }
-    .badge {
-      font-size: .72rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 20px;
-      letter-spacing: .3px;
-    }
-    .badge-muscle { background: rgba(91,141,238,.18); color: var(--accent); }
-    .badge-weight { background: rgba(61,214,140,.18); color: var(--green); }
-    .badge-sets   { background: rgba(244,200,66,.18); color: var(--yellow); }
+    /* ── SQUAT ── */
+    @keyframes sq-thl { from{transform:rotate(0deg)} to{transform:rotate(-22deg)} }
+    @keyframes sq-thr { from{transform:rotate(0deg)} to{transform:rotate(22deg)} }
+    @keyframes sq-shl { from{transform:rotate(0deg)} to{transform:rotate(14deg)} }
+    @keyframes sq-shr { from{transform:rotate(0deg)} to{transform:rotate(-14deg)} }
+    .asq .sq-thl { transform-origin:88px 150px; animation:sq-thl 1.9s ease-in-out infinite alternate; }
+    .asq .sq-thr { transform-origin:112px 150px; animation:sq-thr 1.9s ease-in-out infinite alternate; }
+    .asq .sq-shl { transform-origin:70px 208px; animation:sq-shl 1.9s ease-in-out infinite alternate; }
+    .asq .sq-shr { transform-origin:130px 208px; animation:sq-shr 1.9s ease-in-out infinite alternate; }
 
-    .chevron {
-      color: var(--muted);
-      font-size: 1.1rem;
-      transition: transform .25s;
-    }
-    .exercise-card.open .chevron { transform: rotate(180deg); }
+    /* ── DEADLIFT ── */
+    @keyframes dl-up { from{transform:rotate(0deg)} to{transform:rotate(46deg)} }
+    .adl .dl-up { transform-origin:100px 150px; animation:dl-up 2.2s ease-in-out infinite alternate; }
 
-    /* ── Card body ── */
-    .card-body {
-      display: none;
-      padding: 0 18px 18px;
-      border-top: 1px solid #2a2f44;
-    }
-    .exercise-card.open .card-body { display: block; }
+    /* ── ROW ── */
+    @keyframes row-ua { from{transform:rotate(0deg)} to{transform:rotate(-38deg)} }
+    @keyframes row-fa { from{transform:rotate(0deg)} to{transform:rotate(36deg)} }
+    .arow .row-ua { transform-origin:72px 90px; animation:row-ua 1.9s ease-in-out infinite alternate; }
+    .arow .row-fa { transform-origin:111px 98px; animation:row-fa 1.9s ease-in-out infinite alternate; }
 
-    .steps { margin-top: 14px; }
-    .steps h4 { font-size: .8rem; font-weight: 700; text-transform: uppercase;
-                letter-spacing: .8px; color: var(--muted); margin-bottom: 10px; }
-    .step {
-      display: flex;
-      gap: 12px;
-      margin-bottom: 10px;
-      align-items: flex-start;
-    }
-    .step-num {
-      background: var(--accent);
-      color: #fff;
-      font-size: .75rem;
-      font-weight: 700;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      margin-top: 1px;
-    }
-    .step p { font-size: .88rem; line-height: 1.55; color: var(--text); }
+    /* ── PRESS ── */
+    @keyframes pr-ul { from{transform:rotate(0deg)} to{transform:rotate(-52deg)} }
+    @keyframes pr-ur { from{transform:rotate(0deg)} to{transform:rotate(52deg)} }
+    @keyframes pr-fl { from{transform:rotate(0deg)} to{transform:rotate(50deg)} }
+    @keyframes pr-fr { from{transform:rotate(0deg)} to{transform:rotate(-50deg)} }
+    .apr .pr-ul { transform-origin:82px 86px; animation:pr-ul 2s ease-in-out infinite alternate; }
+    .apr .pr-ur { transform-origin:118px 86px; animation:pr-ur 2s ease-in-out infinite alternate; }
+    .apr .pr-fl { transform-origin:57px 118px; animation:pr-fl 2s ease-in-out infinite alternate; }
+    .apr .pr-fr { transform-origin:143px 118px; animation:pr-fr 2s ease-in-out infinite alternate; }
 
-    .tips-box {
-      background: rgba(91,141,238,.08);
-      border: 1px solid rgba(91,141,238,.25);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-top: 14px;
-    }
-    .tips-box h4 { font-size: .78rem; font-weight: 700; text-transform: uppercase;
-                   letter-spacing: .8px; color: var(--accent); margin-bottom: 8px; }
-    .tips-box ul { padding-left: 16px; }
-    .tips-box li { font-size: .85rem; line-height: 1.6; color: var(--text); }
+    /* ── LATERAL RAISE ── */
+    @keyframes lat-l { from{transform:rotate(0deg)} to{transform:rotate(-58deg)} }
+    @keyframes lat-r { from{transform:rotate(0deg)} to{transform:rotate(58deg)} }
+    .alat .lat-l { transform-origin:82px 86px; animation:lat-l 2s ease-in-out infinite alternate; }
+    .alat .lat-r { transform-origin:118px 86px; animation:lat-r 2s ease-in-out infinite alternate; }
 
-    .weight-guide {
-      margin-top: 14px;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 8px;
-    }
-    .wg-item {
-      background: rgba(61,214,140,.07);
-      border: 1px solid rgba(61,214,140,.2);
-      border-radius: 10px;
-      padding: 10px 12px;
-      text-align: center;
-    }
-    .wg-item .wg-weight { font-size: 1.1rem; font-weight: 700; color: var(--green); }
-    .wg-item .wg-label  { font-size: .75rem; color: var(--muted); margin-top: 2px; }
+    /* ── CURL ── */
+    @keyframes curl-fa { from{transform:rotate(0deg)} to{transform:rotate(-115deg)} }
+    .acurl .curl-fa { transform-origin:143px 118px; animation:curl-fa 1.9s ease-in-out infinite alternate; }
 
-    /* ── Workout plan ── */
-    .plan-card {
-      background: var(--card);
-      border-radius: var(--radius);
-      border: 1px solid #2a2f44;
-      padding: 18px;
-      margin-bottom: 14px;
-    }
-    .plan-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
-    .plan-card .plan-meta { color: var(--muted); font-size: .83rem; margin-bottom: 14px; }
-    .plan-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 0;
-      border-bottom: 1px solid #2a2f44;
-    }
-    .plan-row:last-child { border-bottom: none; }
-    .plan-row .pr-dot {
-      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
-      background: var(--accent);
-    }
-    .plan-row .pr-name { flex: 1; font-size: .9rem; }
-    .plan-row .pr-sets { font-size: .82rem; color: var(--muted); }
-    .plan-row .pr-weight { font-size: .82rem; color: var(--green); font-weight: 600; }
+    /* ── TRICEP ── */
+    @keyframes tri-fl { from{transform:rotate(0deg)} to{transform:rotate(68deg)} }
+    @keyframes tri-fr { from{transform:rotate(0deg)} to{transform:rotate(68deg)} }
+    .atri .tri-fl { transform-origin:89px 78px; animation:tri-fl 1.9s ease-in-out infinite alternate; }
+    .atri .tri-fr { transform-origin:111px 78px; animation:tri-fr 1.9s ease-in-out infinite alternate; }
 
-    /* ── Timer ── */
-    #timer-section {
-      text-align: center;
-      padding: 20px 0;
-    }
-    .timer-display {
-      font-size: 4rem;
-      font-weight: 800;
-      letter-spacing: 2px;
-      color: var(--accent);
-      font-variant-numeric: tabular-nums;
-      margin-bottom: 20px;
-    }
-    .timer-label {
-      font-size: .9rem;
-      color: var(--muted);
-      margin-bottom: 24px;
-    }
-    .timer-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-    .btn {
-      padding: 12px 26px;
-      border-radius: 30px;
-      border: none;
-      font-size: .9rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: opacity .2s, transform .1s;
-    }
-    .btn:active { transform: scale(.96); }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-danger  { background: var(--accent2); color: #fff; }
-    .btn-neutral { background: var(--card); color: var(--text); border: 1px solid #2a2f44; }
-
-    .rest-presets {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-top: 24px;
-    }
-    .preset-btn {
-      background: var(--card);
-      border: 1px solid #2a2f44;
-      color: var(--text);
-      padding: 8px 18px;
-      border-radius: 20px;
-      font-size: .82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: border-color .2s, color .2s;
-    }
-    .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
-
-    /* ── Progress ring ── */
-    .ring-wrap {
-      position: relative;
-      width: 160px;
-      height: 160px;
-      margin: 0 auto 20px;
-    }
-    .ring-wrap svg { transform: rotate(-90deg); }
-    .ring-bg  { fill: none; stroke: #2a2f44; stroke-width: 10; }
-    .ring-fg  { fill: none; stroke: var(--accent); stroke-width: 10;
-                stroke-linecap: round; transition: stroke-dashoffset .5s; }
-    .ring-text {
-      position: absolute;
-      top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: 2.2rem;
-      font-weight: 800;
-      color: var(--accent);
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* ── Responsive ── */
-    @media (max-width: 480px) {
-      nav button { padding: 7px 13px; font-size: .8rem; }
-      .card-icon { width: 40px; height: 40px; font-size: 1.2rem; }
-    }
+    /* ── LUNGE ── */
+    @keyframes lu-thl { from{transform:rotate(0deg)} to{transform:rotate(26deg)} }
+    @keyframes lu-shl { from{transform:rotate(0deg)} to{transform:rotate(-18deg)} }
+    @keyframes lu-thr { from{transform:rotate(0deg)} to{transform:rotate(-20deg)} }
+    .alu .lu-thl { transform-origin:88px 150px; animation:lu-thl 2.2s ease-in-out infinite alternate; }
+    .alu .lu-shl { transform-origin:70px 208px; animation:lu-shl 2.2s ease-in-out infinite alternate; }
+    .alu .lu-thr { transform-origin:112px 150px; animation:lu-thr 2.2s ease-in-out infinite alternate; }
   </style>
 </head>
 <body>
 
-<header>
-  <span style="font-size:1.5rem">🏋️</span>
-  <h1>Dumbbell Trainer</h1>
-  <span class="tag">2 · 5 · 8 kg</span>
-</header>
+<!-- ══════════════ WELCOME ══════════════ -->
+<div id="welcome" class="screen active">
+  <div class="welcome-icon">🏋️</div>
+  <div class="welcome-title">Full Body Training</div>
+  <div class="welcome-sub">8 oefeningen · Jouw dumbbells · ~12 min</div>
+  <div class="weight-chips">
+    <span class="wchip">2 kg</span>
+    <span class="wchip">5 kg</span>
+    <span class="wchip">8 kg</span>
+  </div>
+  <div class="preview-box">
+    <div class="preview-hdr">Vandaag: Full Body Circuit</div>
+    <div id="wp-list"></div>
+  </div>
+  <button class="btn-start" onclick="startWorkout()">▶&nbsp; START TRAINING</button>
+</div>
 
-<nav id="nav">
-  <button class="active" onclick="showTab('biceps')">Biceps</button>
-  <button onclick="showTab('triceps')">Triceps</button>
-  <button onclick="showTab('borst')">Borst</button>
-  <button onclick="showTab('schouders')">Schouders</button>
-  <button onclick="showTab('rug')">Rug</button>
-  <button onclick="showTab('benen')">Benen</button>
-  <button onclick="showTab('schema')">Schema</button>
-  <button onclick="showTab('timer')">Timer</button>
-</nav>
+<!-- ══════════════ EXERCISE ══════════════ -->
+<div id="exercise" class="screen">
+  <div class="ex-prog"><div class="ex-prog-fill" id="prog-fill"></div></div>
+  <div class="ex-topbar">
+    <div class="ex-ctr" id="ex-ctr">Oefening 1/8 · Set 1/3</div>
+    <div class="muscle-badge" id="ex-muscle">Benen</div>
+  </div>
+  <div class="ex-visual" id="ex-svg"></div>
+  <div class="ex-body">
+    <div class="ex-name" id="ex-name">—</div>
+    <div class="ex-stats">
+      <div class="ex-stat"><div class="esv" id="ex-w">—</div><div class="esl">Gewicht</div></div>
+      <div class="ex-stat"><div class="esv" id="ex-r">—</div><div class="esl">Reps</div></div>
+      <div class="ex-stat"><div class="esv" id="ex-s">—</div><div class="esl">Sets</div></div>
+    </div>
+    <div class="ex-tip" id="ex-tip">—</div>
+    <button class="btn-done" onclick="doneset()">✓&nbsp; SET KLAAR</button>
+  </div>
+</div>
 
-<main id="app"></main>
+<!-- ══════════════ REST ══════════════ -->
+<div id="rest" class="screen">
+  <div class="rest-lbl">Rust</div>
+  <div class="rest-ring">
+    <svg width="165" height="165" viewBox="0 0 165 165">
+      <circle class="rtrack" cx="82.5" cy="82.5" r="70"/>
+      <circle class="rfill" id="rfill" cx="82.5" cy="82.5" r="70"
+        stroke-dasharray="439.82" stroke-dashoffset="0"/>
+    </svg>
+    <div class="rnum" id="rnum">45</div>
+  </div>
+  <div class="rest-next">
+    <div class="rn-lbl">Volgende</div>
+    <div class="rn-val" id="rest-next-name">—</div>
+  </div>
+  <button class="btn-skip" onclick="skipRest()">Sla over →</button>
+</div>
+
+<!-- ══════════════ COMPLETE ══════════════ -->
+<div id="complete" class="screen">
+  <div class="done-emoji">💪</div>
+  <div class="done-title">Gedaan!</div>
+  <div class="done-sub">Full body workout afgerond</div>
+  <div class="done-stats">
+    <div class="done-stat"><div class="dsv" id="d-ex">8</div><div class="dsl">Oefeningen</div></div>
+    <div class="done-stat"><div class="dsv" id="d-time">—</div><div class="dsl">Tijd</div></div>
+  </div>
+  <button class="btn-again" onclick="showScreen('welcome')">↺ Opnieuw</button>
+</div>
 
 <script>
-const WEIGHTS = { light: '2 kg', mid: '5 kg', heavy: '8 kg' };
+// ═══════════════════════════════════════════
+// SVG FIGURE BUILDERS
+// ═══════════════════════════════════════════
 
-const exercises = {
-  biceps: {
-    title: 'Biceps',
-    desc: 'Voorkant bovenarm — trekbeweging',
-    items: [
-      {
-        name: 'Dumbbell Curl (staand)',
-        icon: '💪',
-        color: '#3b5bdb',
-        muscles: ['Biceps brachii'],
-        weight: '5–8 kg',
-        sets: '3×10–12',
-        steps: [
-          'Sta recht, voeten schouderbreed uit elkaar.',
-          'Houd een dumbbell in elke hand, palmen naar voren.',
-          'Beweeg de gewichten langzaam omhoog naar je schouders — ellebogen blijven naast je lichaam.',
-          'Knijp bovenaan even aan, dan langzaam terug naar beneden.',
-          'Adem uit omhoog, adem in omlaag.'
-        ],
-        tips: [
-          'Zwaai NIET met je rug — dat is vals spelen.',
-          'Beweeg alleen je onderarm, bovenarm staat stil.',
-          'Ga langzaam naar beneden (2–3 seconden): dat is waar je spier groeit.'
-        ],
-        guide: [
-          { weight: '2 kg', label: 'Warming-up / herstel' },
-          { weight: '5 kg', label: 'Normale set' },
-          { weight: '8 kg', label: 'Zwaar / lage reps (6–8)' }
-        ]
-      },
-      {
-        name: 'Hammer Curl',
-        icon: '🔨',
-        color: '#2f9e44',
-        muscles: ['Biceps', 'Brachialis'],
-        weight: '5–8 kg',
-        sets: '3×10–12',
-        steps: [
-          'Zelfde startpositie als gewone curl.',
-          'Houd de dumbbells met duim naar boven (neutrale greep — alsof je een hamer vasthoudt).',
-          'Curl omhoog zonder je pols te draaien.',
-          'Langzaam terug naar beneden.'
-        ],
-        tips: [
-          'Dikkere onderarm-spier (brachialis) wordt extra getraind.',
-          'Goed alternatief als gewone curl pijnlijk voelt voor je pols.',
-          'Kan ook afwisselend (links–rechts) worden gedaan.'
-        ],
-        guide: [
-          { weight: '5 kg', label: 'Beginners' },
-          { weight: '8 kg', label: 'Gevorderd' }
-        ]
-      },
-      {
-        name: 'Concentration Curl (zittend)',
-        icon: '🎯',
-        color: '#e03131',
-        muscles: ['Biceps (piek)'],
-        weight: '2–5 kg',
-        sets: '3×12',
-        steps: [
-          'Zit op een stoel, benen wijd.',
-          'Leun licht naar voren, elleboog rust op de binnenkant van je dij.',
-          'Curl één dumbbell omhoog naar je schouder.',
-          'Knijp bovenaan aan, langzaam terug.',
-          'Wissel arm na elke set.'
-        ],
-        tips: [
-          'Eén arm tegelijk = maximale focus op de spier.',
-          'Beweeg alleen de onderarm — bovenkant van de arm staat tegen je been.',
-          'Ideaal om de "piek" van je biceps te ontwikkelen.'
-        ],
-        guide: [
-          { weight: '2 kg', label: 'Beginners' },
-          { weight: '5 kg', label: 'Normaal' }
-        ]
-      }
-    ]
-  },
-  triceps: {
-    title: 'Triceps',
-    desc: 'Achterkant bovenarm — duwbeweging',
-    items: [
-      {
-        name: 'Overhead Triceps Extension',
-        icon: '⬆️',
-        color: '#7048e8',
-        muscles: ['Triceps (lang hoofd)'],
-        weight: '5–8 kg',
-        sets: '3×12',
-        steps: [
-          'Sta of zit recht.',
-          'Houd één dumbbell met beide handen boven je hoofd, armen gestrekt.',
-          'Laat de dumbbell langzaam achter je hoofd zakken — ellebogen wijzen omhoog.',
-          'Strek je armen terug omhoog zonder je ellebogen te spreiden.',
-          'Houd je bovenarm stil — alleen de onderarm beweegt.'
-        ],
-        tips: [
-          'Ellebogen mogen niet naar buiten wijken.',
-          'Rek je triceps volledig onderaan.',
-          'Gebruik 5 kg als 8 kg te zwaar voelt voor je gewrichten.'
-        ],
-        guide: [
-          { weight: '5 kg', label: 'Standaard' },
-          { weight: '8 kg', label: 'Zwaar' }
-        ]
-      },
-      {
-        name: 'Triceps Kickback',
-        icon: '🦵',
-        color: '#f76707',
-        muscles: ['Triceps (lateraal)'],
-        weight: '2–5 kg',
-        sets: '3×12–15',
-        steps: [
-          'Leun voorover, rug recht, één knie op een stoel of buig gewoon licht voorover.',
-          'Bovenarm parallel aan de grond, elleboog gebogen (90°).',
-          'Strek je arm naar achteren totdat hij volledig recht is.',
-          'Houd 1 seconde vast, dan terug naar 90°.',
-          'Doe één arm, dan de andere.'
-        ],
-        tips: [
-          'Bovenarm beweegt NIET — alleen onderarm gaat naar achteren.',
-          'Lichte gewichten werken hier prima: 2–5 kg is genoeg.',
-          'Langzame beweging = meer spierspanning.'
-        ],
-        guide: [
-          { weight: '2 kg', label: 'Beginners' },
-          { weight: '5 kg', label: 'Normaal' }
-        ]
-      },
-      {
-        name: 'Skull Crusher (liggend)',
-        icon: '💀',
-        color: '#c92a2a',
-        muscles: ['Triceps (alle 3 hoofden)'],
-        weight: '2–5 kg',
-        sets: '3×10–12',
-        steps: [
-          'Lig plat op de vloer of een bank.',
-          'Houd een dumbbell in elke hand boven je borst, armen gestrekt.',
-          'Buig alleen je ellebogen — laat de dumbbells naar je slapen zakken.',
-          'Stop vlak voordat je hoofd de grond raakt.',
-          'Strek terug omhoog.'
-        ],
-        tips: [
-          'Ellebogen wijzen omhoog — niet naar buiten.',
-          'Zware gewichten vermijden: 5 kg is zwaar genoeg voor je gewrichten.',
-          'Op de vloer doen is veiliger dan op een bank (kortere beweging).'
-        ],
-        guide: [
-          { weight: '2 kg', label: 'Beginners / pols herstel' },
-          { weight: '5 kg', label: 'Normaal' }
-        ]
-      }
-    ]
-  },
-  borst: {
-    title: 'Borst',
-    desc: 'Pectoralis major & minor — duwbeweging',
-    items: [
-      {
-        name: 'Dumbbell Chest Press (liggend)',
-        icon: '🫁',
-        color: '#1971c2',
-        muscles: ['Pectoralis major', 'Triceps', 'Voorste deltoid'],
-        weight: '5–8 kg',
-        sets: '3×10–12',
-        steps: [
-          'Lig plat op de vloer, knieën gebogen.',
-          'Houd een dumbbell in elke hand op borsthoogte, ellebogen 45° van je lichaam.',
-          'Duw de dumbbells omhoog totdat je armen bijna gestrekt zijn.',
-          'Langzaam terug naar beneden — voel de stretch in je borst.',
-          'Adem uit bij het duwen, in bij het zakken.'
-        ],
-        tips: [
-          'Op de vloer: ellebogen kunnen niet lager dan de vloer — veilig voor je schouders.',
-          'Dumbbells licht naar binnen draaien bovenaan activeert de borst meer.',
-          '8 kg per hand = behoorlijk zwaar, begin met 5 kg.'
-        ],
-        guide: [
-          { weight: '5 kg', label: 'Standaard' },
-          { weight: '8 kg', label: 'Zwaar' }
-        ]
-      },
-      {
-        name: 'Dumbbell Fly (liggend)',
-        icon: '🦋',
-        color: '#0c8599',
-        muscles: ['Pectoralis major (stretch)'],
-        weight: '2–5 kg',
-        sets: '3×12',
-        steps: [
-          'Lig op de vloer met een dumbbell in elke hand boven je borst.',
-          'Licht gebogen ellebogen (nooit volledig strekken).',
-          'Open je armen zijwaarts naar de grond — alsof je een grote bal omarmt.',
-          'Stop als je ellebogen de grond raken of de stretch sterk voelt.',
-          'Breng de dumbbells terug omhoog in dezelfde boogbeweging.'
-        ],
-        tips: [
-          'Dit is een stretching- en isolatie-oefening, geen kracht-oefening — lichte gewichten!',
-          '2 kg lijkt weinig maar de fly-beweging is intensief voor je borst.',
-          'Langzame, gecontroleerde beweging — geen zwaaien.'
-        ],
-        guide: [
-          { weight: '2 kg', label: 'Beginners' },
-          { weight: '5 kg', label: 'Gevorderd' }
-        ]
-      },
-      {
-        name: 'Push-up met Dumbbell Row',
-        icon: '↕️',
-        color: '#2f9e44',
-        muscles: ['Borst', 'Triceps', 'Rug (row-deel)'],
-        weight: '5–8 kg',
-        sets: '3×8–10',
-        steps: [
-          'Houd een dumbbell in elke hand op de vloer — dat zijn je "handen".',
-          'Plankpositie: armen gestrekt, lichaam recht van hoofd tot hielen.',
-          'Doe een push-up (zakken + omhoog).',
-          'Trek bovenaan één dumbbell naar je heup (row), elleboog naar het plafond.',
-          'Zet neer, doe weer een push-up, en row met de andere arm.'
-        ],
-        tips: [
-          'Houd je heupen stil tijdens de row — geen draaien.',
-          'Moeilijker dan het klinkt: begin met 5 kg.',
-          'Sla de row over als de push-up zelf al zwaar is.'
-        ],
-        guide: [
-          { weight: '5 kg', label: 'Standaard' },
-          { weight: '8 kg', label: 'Uitdagend' }
-        ]
-      }
-    ]
-  },
-  schouders: {
-    title: 'Schouders',
-    desc: 'Deltoid (voor, zij, achter)',
-    items: [
-      {
-        name: 'Overhead Press (staand)',
-        icon: '🙌',
-        color: '#5c7cfa',
-        muscles: ['Deltoid (voor)', 'Triceps', 'Trapezius'],
-        weight: '5–8 kg',
-        sets: '3×10–12',
-        steps: [
-          'Sta recht, voeten schouderbreed.',
-          'Houd dumbbells op schouderhoogte, handpalmen naar voren.',
-          'Duw recht omhoog totdat armen bijna gestrekt zijn.',
-          'Langzaam terug naar schouderhoogte.',
-          'Houd je rug recht — niet achterover leunen.'
-        ],
-        tips: [
-          'Rug naar achteren leunen = vals; doe het dan lichter.',
-          'Begin met 5 kg — schouders zijn snel overbelast.',
-          'Ellebogen licht voor je lichaam (niet exact zij-waarts) is gezonder voor je rotator cuff.'
-        ],
-        guide: [
-          { weight: '5 kg', label: 'Normaal' },
-          { weight: '8 kg', label: 'Zwaar' }
-        ]
-      },
-      {
-        name: 'Lateral Raise (zijwaarts optillen)',
-        icon: '✈️',
-        color: '#e67700',
-        muscles: ['Deltoid (zij)'],
-        weight: '2–5 kg',
-        sets: '3×12–15',
-        steps: [
-          'Sta recht, dumbbells langs je lichaam.',
-          'Til beide armen tegelijk zijwaarts op tot schouderhoogte.',
-          'Licht gebogen ellebogen — pols lager dan elleboog.',
-          'Houd 1 seconde vast bovenaan.',
-          'Langzaam terug naar beneden (3 seconden).'
-        ],
-        tips: [
-          '2 kg lijkt licht maar dit is ZWAAR voor schouders.',
-          'Trap niet in de val van te zware gewichten — form gaat voor alles.',
-          'Niet hoger tillen dan schouderhoogte: schouder-blessure risico.'
-        ],
-        guide: [
-          { weight: '2 kg', label: 'Standaard' },
-          { weight: '5 kg', label: 'Gevorderd' }
-        ]
-      },
-      {
-        name: 'Front Raise (voorwaarts optillen)',
-        icon: '⬆️',
-        color: '#862e9c',
-        muscles: ['Deltoid (voor)'],
-        weight: '2–5 kg',
-        sets: '3×12',
-        steps: [
-          'Sta recht, dumbbells voor je dijen.',
-          'Til één of beide armen recht voor je op tot schouderhoogte.',
-          'Pols in neutrale positie (duim omhoog) of palm naar beneden.',
-          'Langzaam terug naar beneden.'
-        ],
-        tips: [
-          'Niet zwaaien met je rug — dat is momentum, geen spierwerk.',
-          'Afwisselend links/rechts is makkelijker dan beide tegelijk.',
-          'Combineer niet met overhead press op dezelfde dag (overbelasting).'
-        ],
-        guide: [
-          { weight: '2 kg', label: 'Standaard' },
-          { weight: '5 kg', label: 'Gevorderd' }
-        ]
-      }
-    ]
-  },
-  rug: {
-    title: 'Rug',
-    desc: 'Latissimus dorsi, rhomboids, erector spinae',
-    items: [
-      {
-        name: 'One-Arm Dumbbell Row',
-        icon: '🚣',
-        color: '#1864ab',
-        muscles: ['Latissimus dorsi', 'Rhomboids', 'Biceps'],
-        weight: '8 kg',
-        sets: '3×10–12 per kant',
-        steps: [
-          'Zet je linkerhand en linker knie op een stoel of bank.',
-          'Rug is plat en parallel aan de grond.',
-          'Houd de dumbbell in je rechterhand naast de stoel.',
-          'Trek de dumbbell omhoog naar je heup — elleboog langs je lichaam.',
-          'Houd 1 sec vast, langzaam terug. Wissel na elke set.'
-        ],
-        tips: [
-          'Rug blijft PLAT — roteer niet met je schouder.',
-          'Trek met je elleboog, niet met je hand.',
-          '8 kg is ideaal, maar begin met 5 kg als de vorm problemen geeft.'
-        ],
-        guide: [
-          { weight: '5 kg', label: 'Beginners' },
-          { weight: '8 kg', label: 'Standaard' }
-        ]
-      },
-      {
-        name: 'Bent-Over Row (twee armen)',
-        icon: '⚓',
-        color: '#0b7285',
-        muscles: ['Rug (breed)', 'Trapezius', 'Biceps'],
-        weight: '5–8 kg',
-        sets: '3×10–12',
-        steps: [
-          'Sta met voeten heupbreed, knieën licht gebogen.',
-          'Buig voorover vanuit je heupen (niet je rug) — rug recht, ~45°.',
-          'Dumbbells hangen voor je neer.',
-          'Trek beide dumbbells tegelijk naar je buik — ellebogen langs je lichaam.',
-          'Langzaam terug laten hangen.'
-        ],
-        tips: [
-          'Rug recht houden is de moeilijkste deel: doe dit eerst voor de spiegel.',
-          'Lagere rug mag niet afronden — dat is een blessure risico.',
-          'Knieën altijd licht gebogen om de rug te ontlasten.'
-        ],
-        guide: [
-          { weight: '5 kg', label: 'Standaard' },
-          { weight: '8 kg', label: 'Gevorderd' }
-        ]
-      },
-      {
-        name: 'Superman (vloer, geen gewicht)',
-        icon: '🦸',
-        color: '#c92a2a',
-        muscles: ['Erector spinae (lage rug)'],
-        weight: 'Geen gewicht',
-        sets: '3×12',
-        steps: [
-          'Lig plat op je buik, armen gestrekt voor je.',
-          'Til tegelijk je armen EN benen een paar centimeter van de vloer.',
-          'Houd 2 seconden vast.',
-          'Langzaam terug neerleggen.',
-          'Optioneel: houd een 2 kg dumbbell vast voor extra weerstand.'
-        ],
-        tips: [
-          'Geen gewicht nodig — je eigen gewicht is genoeg.',
-          'Essentieel voor een gezonde lage rug en houding.',
-          'Nek ontspannen — kijk naar de grond, niet omhoog.'
-        ],
-        guide: [
-          { weight: 'Geen', label: 'Standaard' },
-          { weight: '2 kg', label: 'Extra uitdaging' }
-        ]
-      }
-    ]
-  },
-  benen: {
-    title: 'Benen',
-    desc: 'Quads, hamstrings, billen, kuiten',
-    items: [
-      {
-        name: 'Goblet Squat',
-        icon: '🏆',
-        color: '#2f9e44',
-        muscles: ['Quadriceps', 'Billen', 'Core'],
-        weight: '8 kg',
-        sets: '3×12–15',
-        steps: [
-          'Houd één dumbbell verticaal voor je borst met beide handen (als een beker).',
-          'Voeten iets breder dan schouderbreed, tenen licht naar buiten.',
-          'Zak langzaam door je knieën — houd je rug recht en borst omhoog.',
-          'Zak tot je dijen parallel aan de grond zijn (of zo diep als comfortabel).',
-          'Duw via je hielen omhoog terug naar de startpositie.'
-        ],
-        tips: [
-          'Knieën volgen de richting van je tenen — niet naar binnen vallen.',
-          'Borst hoog houden: dat is het verschil tussen een squat en een vooroverbuigen.',
-          'Hielen op de grond houden — als ze omhoog gaan, voeten breder zetten.'
-        ],
-        guide: [
-          { weight: '5 kg', label: 'Beginners' },
-          { weight: '8 kg', label: 'Standaard' }
-        ]
-      },
-      {
-        name: 'Romanian Deadlift (RDL)',
-        icon: '🏋️',
-        color: '#c92a2a',
-        muscles: ['Hamstrings', 'Billen', 'Lage rug'],
-        weight: '8 kg',
-        sets: '3×10–12',
-        steps: [
-          'Sta recht, een dumbbell in elke hand voor je dijen.',
-          'Lichte kniebuiging, rug recht en schouders naar achteren.',
-          'Buig langzaam voorover vanuit je heupen — dumbbells glijden langs je benen naar beneden.',
-          'Stop als je een stretch voelt in je hamstrings (meestal ter hoogte van je schenen).',
-          'Duw je heupen naar voren om terug omhoog te komen.'
-        ],
-        tips: [
-          'Dit is GEEN buig-en-strek van de knie — heupen gaan naar achteren.',
-          'Rug blijft recht de hele beweging.',
-          'Voel je hamstrings stretchen? Dan doe je het goed.'
-        ],
-        guide: [
-          { weight: '5 kg', label: 'Beginners' },
-          { weight: '8 kg', label: 'Standaard' }
-        ]
-      },
-      {
-        name: 'Dumbbell Lunge (uitval)',
-        icon: '🦵',
-        color: '#f76707',
-        muscles: ['Quadriceps', 'Billen', 'Balans'],
-        weight: '5–8 kg',
-        sets: '3×10 per been',
-        steps: [
-          'Sta recht, een dumbbell in elke hand.',
-          'Zet één groot stap naar voren.',
-          'Laat je achterste knie naar de grond zakken (maar raak het niet).',
-          'Voorste knie blijft boven je enkel — niet verder naar voren.',
-          'Duw terug naar de startpositie en herhaal met het andere been.'
-        ],
-        tips: [
-          'Balans moeite? Doe het zonder gewichten eerst.',
-          'Romp blijft recht — niet voorover leunen.',
-          '5 kg per hand is al behoorlijk zwaar — begin eventueel met 2 kg.'
-        ],
-        guide: [
-          { weight: '2 kg', label: 'Beginners / balans' },
-          { weight: '5 kg', label: 'Normaal' },
-          { weight: '8 kg', label: 'Gevorderd' }
-        ]
-      },
-      {
-        name: 'Calf Raise (kuitspieren)',
-        icon: '🦶',
-        color: '#1971c2',
-        muscles: ['Gastrocnemius', 'Soleus'],
-        weight: '5–8 kg',
-        sets: '3×15–20',
-        steps: [
-          'Sta op de rand van een tree of traptrede (of gewoon op de vloer).',
-          'Houd een dumbbell in elke hand of één met beide handen.',
-          'Stijg zo hoog mogelijk op je tenen.',
-          'Houd 1 seconde vast bovenaan.',
-          'Laat langzaam zakken (of zelfs iets onder trede-niveau voor extra stretch).'
-        ],
-        tips: [
-          'Langzaam omlaag = meer spierprikkel.',
-          'Houd iets vast voor balans als dat nodig is.',
-          'Kuiten herstellen snel — hoge reps (15–20) werken beter dan lage.'
-        ],
-        guide: [
-          { weight: '5 kg', label: 'Standaard' },
-          { weight: '8 kg', label: 'Zwaar' }
-        ]
-      }
-    ]
-  }
-};
+// Shared parts
+const HEAD  = `<circle class="hd" cx="100" cy="32" r="18"/>`;
+const NECK  = `<line x1="100" y1="50" x2="100" y2="66"/>`;
+const TORSO = `<line x1="100" y1="66" x2="100" y2="150"/>`;
+const LEGS  = `
+  <line x1="88" y1="150" x2="70" y2="208"/>
+  <line x1="70" y1="208" x2="62" y2="268"/>
+  <line x1="112" y1="150" x2="130" y2="208"/>
+  <line x1="130" y1="208" x2="138" y2="268"/>`;
+const FLOOR = `<line class="fl" x1="30" y1="274" x2="170" y2="274"/>`;
 
-const schemas = {
-  schema: {
-    title: 'Weekschema',
-    desc: 'Compleet schema voor 3–4 trainingen per week'
-  }
-};
-
-// ── Render functions ──
-
-function renderExercises(key) {
-  const cat = exercises[key];
+// Dumbbell at position: horizontal bar from (x1,y) to (x2,y)
+function dbH(x1, x2, y) {
+  const mx = (x1+x2)/2;
   return `
-    <div class="section-header">
-      <h2>${cat.title}</h2>
-      <p>${cat.desc}</p>
-    </div>
-    ${cat.items.map((ex, i) => renderCard(ex, key + i)).join('')}
-  `;
+    <line class="db" x1="${x1+4}" y1="${y}" x2="${x2-4}" y2="${y}"/>
+    <line class="dbc" x1="${x1}" y1="${y-7}" x2="${x1}" y2="${y+7}"/>
+    <line class="dbc" x1="${x1+8}" y1="${y-7}" x2="${x1+8}" y2="${y+7}"/>
+    <line class="dbc" x1="${x2}" y1="${y-7}" x2="${x2}" y2="${y+7}"/>
+    <line class="dbc" x1="${x2-8}" y1="${y-7}" x2="${x2-8}" y2="${y+7}"/>`;
 }
 
-function renderCard(ex, id) {
-  const stepsHtml = ex.steps.map((s, i) =>
-    `<div class="step"><div class="step-num">${i+1}</div><p>${s}</p></div>`
-  ).join('');
-  const tipsHtml = ex.tips.map(t => `<li>${t}</li>`).join('');
-  const guideHtml = ex.guide.map(g =>
-    `<div class="wg-item"><div class="wg-weight">${g.weight}</div><div class="wg-label">${g.label}</div></div>`
-  ).join('');
-
+// Small single dumbbell (for side-hanging)
+function dbSide(x, y) {
   return `
-    <div class="exercise-card" id="card-${id}">
-      <div class="card-header" onclick="toggleCard('card-${id}')">
-        <div class="card-icon" style="background:${ex.color}22;color:${ex.color}">${ex.icon}</div>
-        <div class="card-info">
-          <h3>${ex.name}</h3>
-          <div class="card-meta">
-            ${ex.muscles.map(m => `<span class="badge badge-muscle">${m}</span>`).join('')}
-            <span class="badge badge-weight">${ex.weight}</span>
-            <span class="badge badge-sets">${ex.sets}</span>
-          </div>
-        </div>
-        <span class="chevron">▾</span>
-      </div>
-      <div class="card-body">
-        <div class="steps">
-          <h4>Uitvoering</h4>
-          ${stepsHtml}
-        </div>
-        <div class="tips-box">
-          <h4>Tips & fouten vermijden</h4>
-          <ul>${tipsHtml}</ul>
-        </div>
-        <div class="weight-guide">${guideHtml}</div>
-      </div>
-    </div>
-  `;
+    <line class="db" x1="${x}" y1="${y-2}" x2="${x}" y2="${y+14}"/>
+    <line class="dbc" x1="${x-6}" y1="${y}" x2="${x+6}" y2="${y}"/>
+    <line class="dbc" x1="${x-6}" y1="${y+12}" x2="${x+6}" y2="${y+12}"/>`;
 }
 
-function renderSchema() {
-  const days = [
-    {
-      name: 'Dag A — Push (Borst + Schouders + Triceps)',
-      color: '#1971c2',
-      note: '~35–40 min',
-      rows: [
-        { name: 'Dumbbell Chest Press', sets: '3×10–12', weight: '5–8 kg' },
-        { name: 'Overhead Press', sets: '3×10–12', weight: '5–8 kg' },
-        { name: 'Lateral Raise', sets: '3×12–15', weight: '2–5 kg' },
-        { name: 'Dumbbell Fly', sets: '3×12', weight: '2–5 kg' },
-        { name: 'Overhead Triceps Extension', sets: '3×12', weight: '5–8 kg' },
-        { name: 'Triceps Kickback', sets: '3×12', weight: '2–5 kg' }
-      ]
-    },
-    {
-      name: 'Dag B — Pull (Rug + Biceps)',
-      color: '#2f9e44',
-      note: '~35–40 min',
-      rows: [
-        { name: 'One-Arm Dumbbell Row', sets: '3×10–12 p/k', weight: '8 kg' },
-        { name: 'Bent-Over Row', sets: '3×10–12', weight: '5–8 kg' },
-        { name: 'Superman (lage rug)', sets: '3×12', weight: 'geen' },
-        { name: 'Dumbbell Curl', sets: '3×10–12', weight: '5–8 kg' },
-        { name: 'Hammer Curl', sets: '3×12', weight: '5 kg' },
-        { name: 'Concentration Curl', sets: '3×12 p/k', weight: '2–5 kg' }
-      ]
-    },
-    {
-      name: 'Dag C — Benen',
-      color: '#f76707',
-      note: '~30–35 min',
-      rows: [
-        { name: 'Goblet Squat', sets: '3×12–15', weight: '8 kg' },
-        { name: 'Romanian Deadlift', sets: '3×10–12', weight: '8 kg' },
-        { name: 'Dumbbell Lunge', sets: '3×10 p/b', weight: '5 kg' },
-        { name: 'Calf Raise', sets: '3×15–20', weight: '5–8 kg' }
-      ]
+// ── 1. Goblet Squat ──
+function svgSquat() {
+  return `<svg class="fig asq" viewBox="0 0 200 290" width="200" height="290">
+  <!-- static upper body -->
+  ${HEAD}${NECK}${TORSO}
+  <!-- arms hold dumbbell at chest -->
+  <line x1="82" y1="86" x2="68" y2="110"/>
+  <line x1="68" y1="110" x2="72" y2="132"/>
+  <line x1="118" y1="86" x2="132" y2="110"/>
+  <line x1="132" y1="110" x2="128" y2="132"/>
+  ${dbH(72,128,132)}
+  <!-- animated legs -->
+  <g class="sq-thl">
+    <line x1="88" y1="150" x2="70" y2="208"/>
+    <g class="sq-shl"><line x1="70" y1="208" x2="62" y2="268"/></g>
+  </g>
+  <g class="sq-thr">
+    <line x1="112" y1="150" x2="130" y2="208"/>
+    <g class="sq-shr"><line x1="130" y1="208" x2="138" y2="268"/></g>
+  </g>
+  ${FLOOR}
+  </svg>`;
+}
+
+// ── 2. Romanian Deadlift ──
+function svgDeadlift() {
+  return `<svg class="fig adl" viewBox="0 0 200 290" width="200" height="290">
+  <!-- static legs -->
+  ${LEGS}${FLOOR}
+  <!-- upper body rotates forward from hips -->
+  <g class="dl-up">
+    ${HEAD}${NECK}${TORSO}
+    <!-- arms hanging with dumbbells -->
+    <line x1="82" y1="86" x2="62" y2="132"/>
+    <line x1="62" y1="132" x2="58" y2="165"/>
+    <line x1="118" y1="86" x2="138" y2="132"/>
+    <line x1="138" y1="132" x2="142" y2="165"/>
+    ${dbSide(58,165)}${dbSide(142,165)}
+  </g>
+  </svg>`;
+}
+
+// ── 3. Bent-Over Row ──
+// Pre-drawn in bent-over position, right arm animates
+function svgRow() {
+  // Figure leaned forward ~40° — coordinates pre-calculated
+  return `<svg class="fig arow" viewBox="0 0 200 290" width="200" height="290">
+  <!-- static legs -->
+  ${LEGS}${FLOOR}
+  <!-- upper body leaned (CSS rotation would fight the child animation, so draw bent) -->
+  <!-- torso pre-bent: from hip(100,150) to (46,86), head at (28,68) -->
+  <line x1="100" y1="150" x2="46" y2="86"/>
+  <circle class="hd" cx="28" cy="68" r="18"/>
+  <!-- left arm (static, hanging down) -->
+  <line x1="46" y1="86" x2="44" y2="112"/>
+  <line x1="44" y1="112" x2="48" y2="148"/>
+  ${dbSide(48,148)}
+  <!-- right arm (animated pulling back) -->
+  <g class="row-ua">
+    <line x1="72" y1="90" x2="111" y2="98"/>
+    <g class="row-fa">
+      <line x1="111" y1="98" x2="141" y2="118"/>
+      ${dbSide(141,118)}
+    </g>
+  </g>
+  <!-- arrow hint -->
+  <line stroke="#3fb950" stroke-width="2.5" stroke-dasharray="4,3" x1="72" y1="90" x2="135" y2="90"/>
+  </svg>`;
+}
+
+// ── 4. Overhead Press ──
+function svgPress() {
+  return `<svg class="fig apr" viewBox="0 0 200 290" width="200" height="290">
+  ${HEAD}${NECK}${TORSO}${LEGS}${FLOOR}
+  <!-- left arm animated up -->
+  <g class="pr-ul">
+    <line x1="82" y1="86" x2="57" y2="118"/>
+    <g class="pr-fl">
+      <line x1="57" y1="118" x2="50" y2="86"/>
+      ${dbSide(50,86)}
+    </g>
+  </g>
+  <!-- right arm animated up -->
+  <g class="pr-ur">
+    <line x1="118" y1="86" x2="143" y2="118"/>
+    <g class="pr-fr">
+      <line x1="143" y1="118" x2="150" y2="86"/>
+      ${dbSide(150,86)}
+    </g>
+  </g>
+  </svg>`;
+}
+
+// ── 5. Lateral Raise ──
+function svgLateral() {
+  return `<svg class="fig alat" viewBox="0 0 200 290" width="200" height="290">
+  ${HEAD}${NECK}${TORSO}${LEGS}${FLOOR}
+  <!-- arms hanging at sides, full arm animates outward -->
+  <g class="lat-l">
+    <line x1="82" y1="86" x2="58" y2="118"/>
+    <line x1="58" y1="118" x2="48" y2="152"/>
+    ${dbSide(48,152)}
+  </g>
+  <g class="lat-r">
+    <line x1="118" y1="86" x2="142" y2="118"/>
+    <line x1="142" y1="118" x2="152" y2="152"/>
+    ${dbSide(152,152)}
+  </g>
+  </svg>`;
+}
+
+// ── 6. Dumbbell Curl ──
+function svgCurl() {
+  return `<svg class="fig acurl" viewBox="0 0 200 290" width="200" height="290">
+  ${HEAD}${NECK}${TORSO}${LEGS}${FLOOR}
+  <!-- left arm static, hanging -->
+  <line x1="82" y1="86" x2="57" y2="118"/>
+  <line x1="57" y1="118" x2="48" y2="152"/>
+  ${dbSide(48,152)}
+  <!-- right upper arm static -->
+  <line x1="118" y1="86" x2="143" y2="118"/>
+  <!-- right forearm animated (curl up) -->
+  <g class="curl-fa">
+    <line x1="143" y1="118" x2="152" y2="152"/>
+    ${dbSide(152,152)}
+  </g>
+  </svg>`;
+}
+
+// ── 7. Triceps Extension ──
+function svgTricep() {
+  return `<svg class="fig atri" viewBox="0 0 200 290" width="200" height="290">
+  ${HEAD}${NECK}${TORSO}${LEGS}${FLOOR}
+  <!-- both upper arms point up (overhead) -->
+  <line x1="82" y1="86" x2="89" y2="50"/>
+  <line x1="118" y1="86" x2="111" y2="50"/>
+  <!-- forearms animated downward (behind head) -->
+  <g class="tri-fl">
+    <line x1="89" y1="78" x2="84" y2="44"/>
+    ${dbH(78,96,44)}
+  </g>
+  <g class="tri-fr">
+    <line x1="111" y1="78" x2="116" y2="44"/>
+  </g>
+  </svg>`;
+}
+
+// ── 8. Dumbbell Lunge ──
+function svgLunge() {
+  return `<svg class="fig alu" viewBox="0 0 200 290" width="200" height="290">
+  ${HEAD}${NECK}${TORSO}
+  <!-- arms at sides with dumbbells (static) -->
+  <line x1="82" y1="86" x2="60" y2="120"/>
+  <line x1="60" y1="120" x2="52" y2="155"/>
+  ${dbSide(52,155)}
+  <line x1="118" y1="86" x2="140" y2="120"/>
+  <line x1="140" y1="120" x2="148" y2="155"/>
+  ${dbSide(148,155)}
+  <!-- left leg: steps forward (animated) -->
+  <g class="lu-thl">
+    <line x1="88" y1="150" x2="70" y2="208"/>
+    <g class="lu-shl"><line x1="70" y1="208" x2="58" y2="268"/></g>
+  </g>
+  <!-- right leg: stays back (animated backward) -->
+  <g class="lu-thr">
+    <line x1="112" y1="150" x2="130" y2="208"/>
+    <line x1="130" y1="208" x2="142" y2="268"/>
+  </g>
+  ${FLOOR}
+  </svg>`;
+}
+
+// ═══════════════════════════════════════════
+// WORKOUT DATA
+// ═══════════════════════════════════════════
+const WORKOUT = [
+  { name:'Goblet Squat',         muscle:'Benen + Billen',      weight:'8 kg', reps:12, sets:3, tip:'Dumbbell voor je borst met beide handen. Knieën volgen de richting van je tenen. Hielen op de grond.', svg: svgSquat },
+  { name:'Romanian Deadlift',    muscle:'Hamstrings + Rug',    weight:'8 kg', reps:10, sets:3, tip:'Rug recht, buig voorover vanuit je heupen. Stop als je stretch voelt in je achterkant.', svg: svgDeadlift },
+  { name:'Bent-Over Row',        muscle:'Rug + Biceps',        weight:'8 kg', reps:10, sets:3, tip:'Rug ~45° voorover, rug recht. Trek elleboog langs je lichaam richting je heup.', svg: svgRow },
+  { name:'Overhead Press',       muscle:'Schouders + Triceps', weight:'5 kg', reps:10, sets:3, tip:'Duw recht omhoog. Buik aanspannen — niet met je rug hol trekken.', svg: svgPress },
+  { name:'Lateral Raise',        muscle:'Schouders (zij)',     weight:'2 kg', reps:12, sets:3, tip:'2 kg is genoeg hier. Pols lager dan elleboog. Langzaam naar beneden: 3 seconden.', svg: svgLateral },
+  { name:'Dumbbell Curl',        muscle:'Biceps',              weight:'5 kg', reps:12, sets:3, tip:'Ellebogen blijven naast je lichaam. Langzaam terug naar beneden — daar groeit de spier.', svg: svgCurl },
+  { name:'Triceps Extension',    muscle:'Triceps',             weight:'5 kg', reps:12, sets:3, tip:'Dumbbell boven je hoofd. Alleen je onderarm beweegt. Ellebogen wijzen omhoog, niet naar buiten.', svg: svgTricep },
+  { name:'Dumbbell Lunge',       muscle:'Benen + Balans',      weight:'5 kg', reps:10, sets:3, tip:'Per been. Voorste knie blijft boven je enkel. Romp recht naar beneden laten zakken.', svg: svgLunge },
+];
+
+// ═══════════════════════════════════════════
+// APP STATE
+// ═══════════════════════════════════════════
+let exIdx = 0, setNum = 1, restTimer = null, restCb = null, startTime = null;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ── Welcome init ──
+function initWelcome() {
+  document.getElementById('wp-list').innerHTML = WORKOUT.map((ex, i) => `
+    <div class="pi">
+      <div class="pi-n">${i+1}</div>
+      <div class="pi-name">${ex.name}</div>
+      <div class="pi-d">${ex.weight} · ${ex.reps}×${ex.sets}</div>
+    </div>`).join('');
+}
+
+// ── Start workout ──
+function startWorkout() {
+  exIdx = 0; setNum = 1;
+  startTime = Date.now();
+  loadExercise();
+  showScreen('exercise');
+}
+
+// ── Load current exercise into the screen ──
+function loadExercise() {
+  const ex = WORKOUT[exIdx];
+  const pct = (exIdx / WORKOUT.length) * 100;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('ex-ctr').textContent = `Oefening ${exIdx+1}/${WORKOUT.length} · Set ${setNum}/${ex.sets}`;
+  document.getElementById('ex-muscle').textContent = ex.muscle;
+  document.getElementById('ex-name').textContent = ex.name;
+  document.getElementById('ex-w').textContent = ex.weight;
+  document.getElementById('ex-r').textContent = ex.reps;
+  document.getElementById('ex-s').textContent = ex.sets;
+  document.getElementById('ex-tip').textContent = ex.tip;
+  document.getElementById('ex-svg').innerHTML = ex.svg();
+}
+
+// ── Done with a set ──
+function doneset() {
+  const ex = WORKOUT[exIdx];
+  if (setNum < ex.sets) {
+    // more sets of same exercise
+    setNum++;
+    const label = `Set ${setNum}/${ex.sets} – ${ex.name}`;
+    startRest(label, () => { loadExercise(); showScreen('exercise'); });
+  } else {
+    // move to next exercise
+    setNum = 1;
+    exIdx++;
+    if (exIdx >= WORKOUT.length) {
+      showComplete();
+    } else {
+      const nextEx = WORKOUT[exIdx];
+      startRest(nextEx.name, () => { loadExercise(); showScreen('exercise'); });
     }
-  ];
-
-  const schedules = [
-    { label: '3 dagen / week', days: 'Ma: A · Wo: B · Vr: C' },
-    { label: '4 dagen / week', days: 'Ma: A · Di: B · Do: A · Za: C' },
-    { label: '6 dagen / week (gevorderd)', days: 'Ma: A · Di: B · Wo: C · Do: A · Vr: B · Za: C' }
-  ];
-
-  const scheduleHtml = schedules.map(s => `
-    <div class="plan-card" style="background:rgba(91,141,238,.07)">
-      <h3>${s.label}</h3>
-      <p class="plan-meta">${s.days}</p>
-    </div>
-  `).join('');
-
-  const daysHtml = days.map(d => `
-    <div class="plan-card">
-      <h3 style="color:${d.color}">${d.name}</h3>
-      <p class="plan-meta">${d.note} · rust 60–90 sec tussen sets</p>
-      ${d.rows.map(r => `
-        <div class="plan-row">
-          <div class="pr-dot" style="background:${d.color}"></div>
-          <div class="pr-name">${r.name}</div>
-          <div class="pr-sets">${r.sets}</div>
-          <div class="pr-weight">${r.weight}</div>
-        </div>
-      `).join('')}
-    </div>
-  `).join('');
-
-  return `
-    <div class="section-header">
-      <h2>Weekschema</h2>
-      <p>Push/Pull/Legs — met jouw dumbbells (2, 5 &amp; 8 kg)</p>
-    </div>
-    <div style="margin-bottom:20px">
-      <div class="section-header" style="margin-bottom:10px">
-        <h2 style="font-size:1rem;color:var(--muted)">Frequentie kiezen</h2>
-      </div>
-      ${scheduleHtml}
-    </div>
-    ${daysHtml}
-    <div class="plan-card" style="border-color:rgba(61,214,140,.3)">
-      <h3 style="color:var(--green)">Algemene tips</h3>
-      <p class="plan-meta">Om progressie te maken</p>
-      <div class="plan-row"><div class="pr-dot" style="background:var(--green)"></div><div class="pr-name">Warming-up: 5 min lopen / jumping jacks</div></div>
-      <div class="plan-row"><div class="pr-dot" style="background:var(--green)"></div><div class="pr-name">Rust tussen sets: 60–90 seconden</div></div>
-      <div class="plan-row"><div class="pr-dot" style="background:var(--green)"></div><div class="pr-name">Progressie: als 12 reps makkelijk gaat → zwaarder gewicht</div></div>
-      <div class="plan-row"><div class="pr-dot" style="background:var(--green)"></div><div class="pr-name">Minimaal 1 rustdag tussen dezelfde spiergroep</div></div>
-      <div class="plan-row"><div class="pr-dot" style="background:var(--green)"></div><div class="pr-name">Vorm gaat altijd voor gewicht</div></div>
-    </div>
-  `;
+  }
 }
 
-// ── Timer ──
-let timerInterval = null;
-let timerSeconds = 0;
-let timerRunning = false;
-let timerMax = 0;
-
-function renderTimer() {
-  return `
-    <div class="section-header">
-      <h2>Rust-timer</h2>
-      <p>Gebruik dit tussen je sets — 60–90 sec is ideaal</p>
-    </div>
-    <div id="timer-section">
-      <div class="ring-wrap">
-        <svg width="160" height="160" viewBox="0 0 160 160">
-          <circle class="ring-bg" cx="80" cy="80" r="70"/>
-          <circle class="ring-fg" id="ring" cx="80" cy="80" r="70"
-            stroke-dasharray="439.82" stroke-dashoffset="0"/>
-        </svg>
-        <div class="ring-text" id="ring-text">0</div>
-      </div>
-      <div class="timer-label" id="timer-label">Kies een rusttijd hieronder</div>
-      <div class="timer-btns">
-        <button class="btn btn-primary" onclick="startTimer()">Start</button>
-        <button class="btn btn-neutral" onclick="pauseTimer()">Pauze</button>
-        <button class="btn btn-danger" onclick="resetTimer()">Reset</button>
-      </div>
-      <div class="rest-presets">
-        <button class="preset-btn" onclick="setPreset(30)">30 sec</button>
-        <button class="preset-btn" onclick="setPreset(45)">45 sec</button>
-        <button class="preset-btn" onclick="setPreset(60)">60 sec</button>
-        <button class="preset-btn" onclick="setPreset(90)">90 sec</button>
-        <button class="preset-btn" onclick="setPreset(120)">2 min</button>
-      </div>
-    </div>
-  `;
+// ── Rest timer ──
+function startRest(nextLabel, cb) {
+  restCb = cb;
+  document.getElementById('rest-next-name').textContent = nextLabel;
+  showScreen('rest');
+  runRestCountdown(45);
 }
 
-function setPreset(sec) {
-  clearInterval(timerInterval);
-  timerRunning = false;
-  timerSeconds = sec;
-  timerMax = sec;
-  updateTimerDisplay();
-  document.getElementById('timer-label').textContent = `Rusttijd: ${sec} seconden`;
-}
-
-function startTimer() {
-  if (timerRunning || timerSeconds <= 0) return;
-  timerRunning = true;
-  timerInterval = setInterval(() => {
-    timerSeconds--;
-    updateTimerDisplay();
-    if (timerSeconds <= 0) {
-      clearInterval(timerInterval);
-      timerRunning = false;
-      document.getElementById('timer-label').textContent = '✅ Rust klaar! Begin je volgende set.';
-      try { new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAA').play(); } catch(e){}
-    }
+function runRestCountdown(total) {
+  clearInterval(restTimer);
+  let rem = total;
+  const circ = 439.82;
+  const update = () => {
+    document.getElementById('rnum').textContent = rem;
+    const offset = circ * (1 - rem / total);
+    document.getElementById('rfill').style.strokeDashoffset = offset;
+    const isLow = rem <= 10;
+    document.getElementById('rfill').style.stroke = isLow ? '#f85149' : '#58a6ff';
+    document.getElementById('rnum').style.color = isLow ? '#f85149' : '#58a6ff';
+  };
+  update();
+  restTimer = setInterval(() => {
+    rem--;
+    update();
+    if (rem <= 0) { clearInterval(restTimer); skipRest(); }
   }, 1000);
 }
 
-function pauseTimer() {
-  clearInterval(timerInterval);
-  timerRunning = false;
+function skipRest() {
+  clearInterval(restTimer);
+  if (restCb) { const fn = restCb; restCb = null; fn(); }
 }
 
-function resetTimer() {
-  clearInterval(timerInterval);
-  timerRunning = false;
-  timerSeconds = timerMax;
-  updateTimerDisplay();
-  if (timerMax > 0) {
-    document.getElementById('timer-label').textContent = `Rusttijd: ${timerMax} seconden`;
-  }
-}
-
-function updateTimerDisplay() {
-  const el = document.getElementById('ring-text');
-  const ring = document.getElementById('ring');
-  if (!el || !ring) return;
-  el.textContent = timerSeconds;
-  const circumference = 439.82;
-  const fraction = timerMax > 0 ? timerSeconds / timerMax : 1;
-  ring.style.strokeDashoffset = circumference * (1 - fraction);
-  ring.style.stroke = timerSeconds <= 10 ? 'var(--accent2)' : 'var(--accent)';
-  document.getElementById('ring-text').style.color = timerSeconds <= 10 ? 'var(--accent2)' : 'var(--accent)';
-}
-
-// ── Navigation ──
-let currentTab = 'biceps';
-
-function showTab(key) {
-  currentTab = key;
-  const app = document.getElementById('app');
-
-  if (key === 'schema') {
-    app.innerHTML = renderSchema();
-  } else if (key === 'timer') {
-    app.innerHTML = renderTimer();
-    updateTimerDisplay();
-  } else {
-    app.innerHTML = renderExercises(key);
-  }
-
-  document.querySelectorAll('nav button').forEach((btn, i) => {
-    const tabs = ['biceps','triceps','borst','schouders','rug','benen','schema','timer'];
-    btn.classList.toggle('active', tabs[i] === key);
-  });
-
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-function toggleCard(id) {
-  document.getElementById(id).classList.toggle('open');
+// ── Complete ──
+function showComplete() {
+  showScreen('complete');
+  const sec = Math.round((Date.now() - startTime) / 1000);
+  const m = Math.floor(sec / 60), s = sec % 60;
+  document.getElementById('d-time').textContent = `${m}:${String(s).padStart(2,'0')}`;
+  document.getElementById('d-ex').textContent = WORKOUT.length;
 }
 
 // ── Init ──
-showTab('biceps');
+initWelcome();
 </script>
 </body>
 </html>
